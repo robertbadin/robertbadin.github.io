@@ -224,7 +224,7 @@ dialog.lb::backdrop{background:var(--paper)}
   $("#details").placeholder = S.detailsPlaceholder || "";
   $("#phone").placeholder = S.contactPlaceholder || "";
 
-  // ---- Заявка: письмо уходит на почту через сервис FormSubmit
+  // ---- Заявка: письмо уходит на почту через сервис Web3Forms
   // Пункты для быстрого выбора (можно отметить несколько)
   const services = S.services && S.services.length ? S.services : [];
   services.forEach(t => {
@@ -247,25 +247,23 @@ dialog.lb::backdrop{background:var(--paper)}
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 70000);
     try {
-      const res = await fetch("https://formsubmit.co/ajax/" + S.requestEmail, {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {"Content-Type": "application/json", "Accept": "application/json"},
         signal: ctrl.signal,
         body: JSON.stringify({
+          access_key: S.web3formsKey,
+          subject: "Новая заявка с сайта" + (picked.length ? ": " + picked.join(", ") : ""),
+          from_name: "Сайт " + name,
           "Услуги": picked.length ? picked.join(", ") : "не выбраны",
           "Детали": details || "—",
-          "Контакт": contact,
-          _subject: "Новая заявка с сайта" + (picked.length ? ": " + picked.join(", ") : ""),
-          _template: "table",
-          _captcha: "false"
+          "Контакт": contact
         })
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && String(data.success) === "true") {
+      if (res.ok && data.success) {
         form.reset();
         say("Заявка отправлена. Я свяжусь с вами в ближайшее время.", true);
-      } else if (/activat/i.test(data.message || "")) {
-        say("Форма ещё не активирована: владельцу сайта отправлено письмо для подтверждения.");
       } else { throw new Error(data.message || res.status); }
     } catch (err) {
       console.error(err);
@@ -487,6 +485,11 @@ dialog.lb::backdrop{background:var(--paper)}
 
   // ---- Загрузка
   const setHero = src => { if (src && heroImg.hidden) { heroImg.src = src; heroImg.hidden = false; update(); } };
+  // Пока сайт узнаёт список файлов, браузер уже начинает качать главное фото и первые 9
+  if (location.protocol !== "file:") {
+    const h = new Image(); h.onload = () => setHero("photos/hero.jpg"); h.src = "photos/hero.jpg";
+    for (let n = 1; n <= PAGE; n++) new Image().src = "photos/" + n + ".jpg";
+  }
   (async () => {
     let list;
     const gh = await listFromGitHub();
