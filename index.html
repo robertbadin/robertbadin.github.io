@@ -6,7 +6,7 @@
 <title>Фотограф</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&family=Unbounded:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700&display=swap" rel="stylesheet">
 <script src="settings.js"></script>
 <style>
 :root{
@@ -16,7 +16,7 @@
   --line:#B6B8B2;
   --accent:#3F525C;
   --display:"Unbounded", "Arial", sans-serif;
-  --text:"Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text:"Unbounded", system-ui, -apple-system, "Segoe UI", sans-serif;
   --pad:clamp(20px, 4vw, 64px);
   --gap:clamp(10px, 1.5vw, 22px);
   color-scheme: light;
@@ -34,19 +34,21 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion: no-preference){ html{scroll-behavior:smooth} }
-body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 var(--text);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font:300 1rem/1.65 var(--text);-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%;height:auto}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Шапка — инвертируется поверх любого фона */
-.top{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:22px var(--pad);color:#fff;mix-blend-mode:difference;pointer-events:none}
+.top{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;justify-content:center;align-items:center;gap:16px;padding:18px var(--pad);color:#fff;pointer-events:none;font-size:.9rem}
 .top a{pointer-events:auto;text-decoration:none}
-.brand{font:400 .9rem/1.2 var(--display);letter-spacing:.01em}
-.nav{display:flex;gap:clamp(14px,2.6vw,40px);font-size:.95rem;white-space:nowrap}
-.nav a{text-underline-offset:5px}
-.nav a:hover{text-decoration:underline}
+.top .side{text-underline-offset:5px;white-space:nowrap}
+.top .side:hover{text-decoration:underline}
+.top .side.r{justify-self:end}
+.top .side.l{justify-self:start}
+.quick{display:inline-block;padding:12px 26px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(18,19,20,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-weight:400;letter-spacing:.02em;white-space:nowrap;transition:background .2s,color .2s}
+.quick:hover,.quick:focus-visible{background:#fff;color:#111}
 
 /* Главный экран: фото проступает сквозь буквы имени */
 .hero{position:relative;height:200vh}
@@ -54,10 +56,9 @@ a{color:inherit}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--ink)}
 .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
 .mask{position:absolute;inset:0;width:100%;height:100%;display:block}
-.mask text{font-family:var(--display);font-weight:300}
+.mask text{font-family:var(--display);font-weight:var(--name-weight,700)}
 .fog{fill:var(--paper)}
-.hero-tag{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(22px,5vh,52px);margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:24px;color:var(--ink);font-size:.95rem}
-.hero-tag span:last-child{color:var(--mute)}
+.hero-tag{position:absolute;left:50%;bottom:clamp(22px,5vh,52px);transform:translateX(-50%);margin:0;padding:8px 18px;border-radius:999px;background:rgba(18,19,20,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:rgba(255,255,255,.75);font-size:.8rem;letter-spacing:.04em;white-space:nowrap;pointer-events:none}
 
 /* Секции */
 .section{padding:clamp(88px,16vh,180px) var(--pad) 0}
@@ -73,6 +74,11 @@ h2{margin:0;font:300 clamp(2.4rem,7vw,6.5rem)/.95 var(--display);letter-spacing:
 .shot button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .shot img{width:100%;background:var(--line)}
 .shot figcaption{padding-top:8px;font-size:.875rem;color:var(--mute)}
+.more-wrap[hidden]{display:none}
+.more-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:clamp(36px,6vh,64px)}
+.more{font:400 .95rem/1 var(--display);color:var(--ink);background:none;border:1px solid var(--ink);border-radius:999px;padding:16px 34px;cursor:pointer;transition:background .2s,color .2s}
+.more:hover,.more:focus-visible{background:var(--ink);color:var(--paper)}
+.more-count{font-size:.85rem;color:var(--mute);font-variant-numeric:tabular-nums}
 .empty{padding:48px;border:1px dashed var(--line);color:var(--mute);max-width:60ch}
 .empty code{font:inherit;color:var(--ink)}
 
@@ -80,17 +86,21 @@ h2{margin:0;font:300 clamp(2.4rem,7vw,6.5rem)/.95 var(--display);letter-spacing:
 .req{margin:0}
 .req fieldset{border:0;margin:0 0 clamp(40px,7vh,72px);padding:0;min-width:0}
 .lbl{display:block;padding:0;margin:0 0 14px;color:var(--mute);font-size:.95rem}
-.opts{border-top:1px solid var(--line)}
+.opts{}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:clamp(12px,2.2vh,24px) 0;border-bottom:1px solid var(--line);cursor:pointer}
 .opt input{position:absolute;opacity:0;width:1px;height:1px}
 .opt .v{font:300 clamp(1.3rem,3.6vw,3rem)/1.15 var(--display);letter-spacing:-.01em}
-.opt .dot{flex:none;width:18px;height:18px;border:1px solid var(--mute);border-radius:50%}
+.opt .dot{flex:none;width:18px;height:18px;border:1px solid var(--mute);border-radius:3px}
+.grp{margin:clamp(22px,4vh,36px) 0 0;padding:0 0 10px;color:var(--mute);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.grp:first-child{margin-top:0}
 .opt:hover .v{color:var(--accent)}
 .opt input:checked ~ .v{color:var(--accent)}
 .opt input:checked ~ .dot{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 4px var(--paper)}
 .opt input:focus-visible ~ .dot{outline:2px solid var(--accent);outline-offset:3px}
 .phone{display:block;width:100%;margin:0 0 clamp(28px,5vh,48px);padding:6px 0 12px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:300 clamp(1.6rem,5vw,4.4rem)/1.1 var(--display);letter-spacing:-.01em}
-.phone::placeholder{color:var(--line)}
+.phone::placeholder,.details::placeholder{color:var(--line)}
+.details{display:block;width:100%;min-height:9em;margin:0;padding:14px 0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:400 clamp(1.05rem,1.6vw,1.35rem)/1.5 var(--text);resize:vertical}
+.details:focus{outline:none;border-bottom-color:var(--accent)}
 .phone:focus{outline:none;border-bottom-color:var(--accent)}
 .phone:focus-visible{outline:none}
 .req-foot{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
@@ -99,6 +109,7 @@ h2{margin:0;font:300 clamp(2.4rem,7vw,6.5rem)/.95 var(--display);letter-spacing:
 .send:disabled{opacity:.6;cursor:progress}
 .status{margin:0;max-width:52ch;color:var(--mute)}
 .status.ok{color:var(--ink)}
+.send-note{margin:12px 0 0;font-size:.75rem;color:#E0605A}
 
 /* Контакты */
 .links{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -124,21 +135,15 @@ dialog.lb::backdrop{background:var(--paper)}
 @media (max-width:760px){
   .head{grid-template-columns:1fr;gap:14px}
   .head p{justify-self:start}
-  .brand{max-width:38vw;font-size:.8rem}
-  .nav{font-size:.875rem;gap:14px}
-  .hero-tag{flex-direction:column;gap:4px}
+  .top{font-size:.75rem;gap:8px;padding:14px var(--pad)}
+  .quick{padding:10px 16px}
 }
 </style>
 </head>
 <body>
 
 <header class="top">
-  <a class="brand" href="#top" id="brand"></a>
-  <nav class="nav" aria-label="Разделы">
-    <a href="#work">Работы</a>
-    <a href="#request">Заявка</a>
-    <a href="#contact">Контакты</a>
-  </nav>
+  <a class="quick" href="#request" id="quick">Быстрая заявка</a>
 </header>
 
 <main>
@@ -155,36 +160,39 @@ dialog.lb::backdrop{background:var(--paper)}
         </defs>
         <rect id="fog" class="fog" x="0" y="0" width="100%" height="100%" mask="url(#cut)"/>
       </svg>
-      <p class="hero-tag" id="heroTag"><span id="tagline"></span><span>Листайте вниз</span></p>
+      <p class="hero-tag" id="heroTag">Листайте вниз ↓</p>
     </div>
   </section>
 
   <section class="section" id="work">
-    <div class="head">
-      <h2>Работы</h2>
-      <p id="workNote"></p>
-    </div>
+    <h2 class="sr-only">Работы</h2>
     <div class="grid" id="grid"></div>
+    <div class="more-wrap" id="moreWrap" hidden>
+      <button class="more" type="button" id="more">Показать ещё</button>
+      <span class="more-count" id="moreCount"></span>
+    </div>
   </section>
 
   <section class="section" id="request">
-    <div class="head"><h2>Оставить заявку</h2><p>Выберите услугу и оставьте номер — я перезвоню.</p></div>
+    <div class="head"><h2>Оставить заявку</h2><p id="requestNote"></p></div>
     <form class="req" id="req" novalidate>
+      <textarea class="details" id="details" name="details" rows="4" aria-labelledby="requestNote"></textarea>
       <fieldset>
-        <legend class="lbl">Какая услуга вас интересует</legend>
+        <legend class="sr-only">Что вас интересует</legend>
         <div class="opts" id="services"></div>
       </fieldset>
-      <label class="lbl" for="phone">Ваш номер телефона</label>
-      <input class="phone" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+374 00 000 000" required>
+      <label class="lbl" for="phone" id="contactLabel"></label>
+      <input class="phone" id="phone" name="contact" type="text" autocomplete="tel">
       <div class="req-foot">
         <button class="send" type="submit" id="send">Отправить заявку</button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </div>
+      <p class="send-note" id="sendNote"></p>
     </form>
   </section>
 
   <section class="section" id="contact">
-    <div class="head"><h2>Контакты</h2><p>Напишите дату и что хотите снять — отвечу в течение дня.</p></div>
+    <div class="head"><h2>Контакты</h2><p id="contactNote"></p></div>
     <ul class="links" id="links"></ul>
   </section>
 </main>
@@ -202,20 +210,26 @@ dialog.lb::backdrop{background:var(--paper)}
   const $ = s => document.querySelector(s);
   const S = Object.assign({name:"Имя Фамилия", tagline:"", workNote:"", about:[], captions:{}}, window.SITE || {});
   const name = (S.name || "").trim();
-  const cap = n => (S.captions && S.captions[n]) || "";
+  const cap = () => "";
 
   document.title = S.title || name + " — фотограф";
-  $("#brand").textContent = name;
   $("#h1").textContent = name + (S.tagline ? ". " + S.tagline : "");
-  $("#tagline").textContent = S.tagline || "";
-  $("#workNote").textContent = S.workNote || "";
   $("#copy").textContent = "© " + new Date().getFullYear() + " " + name;
+  const T = (id, v) => { const el = $(id); if (el) el.textContent = v || ""; };
+  T("#requestNote", S.requestNote);
+  T("#sendNote", S.sendNote === undefined ? "Иногда заявка отправляется долго — пожалуйста, подождите." : S.sendNote);
+  T("#quick", S.quickButton || "Быстрая заявка");
+  T("#contactNote", S.contactNote);
+  T("#contactLabel", S.contactLabel || "Как с вами связаться");
+  $("#details").placeholder = S.detailsPlaceholder || "";
+  $("#phone").placeholder = S.contactPlaceholder || "";
 
   // ---- Заявка: письмо уходит на почту через сервис FormSubmit
-  const services = S.services && S.services.length ? S.services : ["Фотосъёмка"];
-  services.forEach((t, i) => {
+  // Пункты для быстрого выбора (можно отметить несколько)
+  const services = S.services && S.services.length ? S.services : [];
+  services.forEach(t => {
     const l = document.createElement("label"); l.className = "opt";
-    l.innerHTML = '<input type="radio" name="service"><span class="v"></span><span class="dot" aria-hidden="true"></span>';
+    l.innerHTML = '<input type="checkbox" name="service"><span class="v"></span><span class="dot" aria-hidden="true"></span>';
     l.querySelector("input").value = t;
     l.querySelector(".v").textContent = t;
     $("#services").append(l);
@@ -224,19 +238,24 @@ dialog.lb::backdrop{background:var(--paper)}
   const say = (t, ok) => { status.textContent = t; status.classList.toggle("ok", !!ok); };
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    const picked = form.querySelector('input[name="service"]:checked');
-    const phone = $("#phone").value.trim();
-    if (!picked) { say("Выберите услугу."); form.querySelector('input[name="service"]').focus(); return; }
-    if (phone.replace(/\D/g, "").length < 7) { say("Укажите номер телефона полностью."); $("#phone").focus(); return; }
+    const picked = [...form.querySelectorAll('input[name="service"]:checked')].map(i => i.value);
+    const details = $("#details").value.trim();
+    const contact = $("#phone").value.trim();
+    // Обязательно только поле для связи — любой текст принимается как есть
+    if (!contact) { say("Оставьте, как с вами связаться: телефон, WhatsApp, Instagram — что угодно."); $("#phone").focus(); return; }
     send.disabled = true; send.textContent = "Отправляем…"; say("");
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 40000);
     try {
       const res = await fetch("https://formsubmit.co/ajax/" + S.requestEmail, {
         method: "POST",
         headers: {"Content-Type": "application/json", "Accept": "application/json"},
+        signal: ctrl.signal,
         body: JSON.stringify({
-          "Услуга": picked.value,
-          "Телефон": phone,
-          _subject: "Новая заявка с сайта: " + picked.value,
+          "Услуги": picked.length ? picked.join(", ") : "не выбраны",
+          "Детали": details || "—",
+          "Контакт": contact,
+          _subject: "Новая заявка с сайта" + (picked.length ? ": " + picked.join(", ") : ""),
           _template: "table",
           _captcha: "false"
         })
@@ -244,14 +263,17 @@ dialog.lb::backdrop{background:var(--paper)}
       const data = await res.json().catch(() => ({}));
       if (res.ok && String(data.success) === "true") {
         form.reset();
-        say("Заявка отправлена. Я перезвоню вам в ближайшее время.", true);
+        say("Заявка отправлена. Я свяжусь с вами в ближайшее время.", true);
       } else if (/activat/i.test(data.message || "")) {
         say("Форма ещё не активирована: владельцу сайта отправлено письмо для подтверждения.");
       } else { throw new Error(data.message || res.status); }
     } catch (err) {
       console.error(err);
-      say("Не получилось отправить. Позвоните или напишите — контакты ниже.");
+      say(err && err.name === "AbortError"
+        ? "Сервер долго не отвечает. Попробуйте ещё раз или свяжитесь напрямую — контакты ниже."
+        : "Не получилось отправить. Позвоните или напишите — контакты ниже.");
     } finally {
+      clearTimeout(timer);
       send.disabled = false; send.textContent = "Отправить заявку";
     }
   });
@@ -305,7 +327,7 @@ dialog.lb::backdrop{background:var(--paper)}
 
   // ---- Главный экран
   const hero = $("#top"), svg = $("#mask"), group = $("#cutGroup"), fog = $("#fog"), tag = $("#heroTag"), heroImg = $("#heroImg");
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = S.heroEffect === false && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (still) hero.classList.add("still");
   let cx = 0, cy = 0;
   const canvas = document.createElement("canvas").getContext("2d");
@@ -314,7 +336,8 @@ dialog.lb::backdrop{background:var(--paper)}
     const W = svg.clientWidth, H = svg.clientHeight;
     const words = name.split(/\s+/);
     const lines = (W / H < 1.15 && words.length > 1) ? [words[0], words.slice(1).join(" ")] : [name];
-    canvas.font = '300 100px "Unbounded", Arial, sans-serif';
+    canvas.font = (S.nameWeight || 700) + ' 100px "Unbounded", Arial, sans-serif';
+    svg.style.setProperty("--name-weight", S.nameWeight || 700);
     const widest = Math.max(...lines.map(t => canvas.measureText(t).width)) || 1;
     const fs = Math.min(100 * (W * 0.9) / widest, (H * 0.62) / lines.length);
     group.innerHTML = "";
@@ -340,7 +363,6 @@ dialog.lb::backdrop{background:var(--paper)}
     const s = 1 + Math.pow(p, 2.4) * 40;
     group.setAttribute("transform", `translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`);
     fog.style.opacity = 1 - smooth(.5, .92, p);
-    tag.style.opacity = Math.max(0, 1 - p * 5);
     heroImg.style.transform = `scale(${1.15 - .15 * p})`;
   }
   let ticking = false;
@@ -355,8 +377,11 @@ dialog.lb::backdrop{background:var(--paper)}
 
   let colCount = 0;
   function columnsFor(){ return innerWidth <= 760 ? 2 : 3; }
+  const PAGE = 9;
+  let shown = 0;
   function render(list){
     const grid = $("#grid");
+    if (!shown) shown = Math.min(PAGE, list.length);
     if (!list.length) {
       grid.outerHTML = '<p class="empty">Фотографий пока нет. Положите их в папку <code>photos</code> с именами <code>1.jpg</code>, <code>2.jpg</code>, <code>3.jpg</code> и так далее, затем обновите страницу.</p>';
       return;
@@ -366,7 +391,7 @@ dialog.lb::backdrop{background:var(--paper)}
     const cols = Array.from({length: colCount}, () => { const d = document.createElement("div"); d.className = "col"; grid.append(d); return d; });
     const heights = new Array(colCount).fill(0);
     // Фото идут по порядку слева направо, каждое — в самую короткую колонку
-    list.forEach((p, i) => {
+    list.slice(0, shown).forEach((p, i) => {
       const c = cap(p.n);
       const fig = document.createElement("figure"); fig.className = "shot";
       const b = document.createElement("button"); b.type = "button";
@@ -380,7 +405,16 @@ dialog.lb::backdrop{background:var(--paper)}
       cols[k].append(fig);
       heights[k] += p.h / p.w + (c ? 0.08 : 0) + 0.03;
     });
+    const wrap = $("#moreWrap");
+    wrap.hidden = shown >= list.length;
+    $("#moreCount").textContent = shown + " из " + list.length;
   }
+  $("#more").addEventListener("click", () => {
+    const y = scrollY;
+    shown = Math.min(shown + PAGE, items.length);
+    render(items);
+    scrollTo(0, y);
+  });
   addEventListener("resize", () => { if (items.length && columnsFor() !== colCount) render(items); });
   function show(i){
     cur = (i + items.length) % items.length;
