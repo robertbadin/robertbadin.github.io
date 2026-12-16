@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700&display=swap" rel="stylesheet">
-<script src="settings.js"></script>
+<script src="settings.js?v=20261216"></script>
 <style>
 :root{
   --paper:#DCDDD8;
@@ -49,6 +49,10 @@ a{color:inherit}
 .top .side.l{justify-self:start}
 .quick{display:inline-block;padding:12px 26px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(18,19,20,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-weight:400;letter-spacing:.02em;white-space:nowrap;transition:background .2s,color .2s}
 .quick:hover,.quick:focus-visible{background:#fff;color:#111}
+.lang{position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(18,19,20,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:auto}
+.lang button{font:400 .72rem/1 var(--text);letter-spacing:.06em;color:rgba(255,255,255,.45);background:none;border:0;padding:6px 8px;border-radius:999px;cursor:pointer;text-transform:uppercase}
+.lang button:hover{color:rgba(255,255,255,.8)}
+.lang button[aria-pressed="true"]{color:rgba(255,255,255,.9);cursor:default}
 
 /* Главный экран: фото проступает сквозь буквы имени */
 .hero{position:relative;height:200vh}
@@ -144,6 +148,10 @@ dialog.lb::backdrop{background:var(--paper)}
 
 <header class="top">
   <a class="quick" href="#request" id="quick">Быстрая заявка</a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" lang="en">En</button>
+    <button type="button" data-lang="ru" lang="ru">Ru</button>
+  </div>
 </header>
 
 <main>
@@ -160,31 +168,31 @@ dialog.lb::backdrop{background:var(--paper)}
         </defs>
         <rect id="fog" class="fog" x="0" y="0" width="100%" height="100%" mask="url(#cut)"/>
       </svg>
-      <p class="hero-tag" id="heroTag">Листайте вниз ↓</p>
+      <p class="hero-tag" id="heroTag" data-t="scroll">Листайте вниз ↓</p>
     </div>
   </section>
 
   <section class="section" id="work">
-    <h2 class="sr-only">Работы</h2>
+    <h2 class="sr-only" data-t="works">Работы</h2>
     <div class="grid" id="grid"></div>
     <div class="more-wrap" id="moreWrap" hidden>
-      <button class="more" type="button" id="more">Показать ещё</button>
+      <button class="more" type="button" id="more" data-t="more">Показать ещё</button>
       <span class="more-count" id="moreCount"></span>
     </div>
   </section>
 
   <section class="section" id="request">
-    <div class="head"><h2>Оставить заявку</h2><p id="requestNote"></p></div>
+    <div class="head"><h2 data-t="request">Оставить заявку</h2><p id="requestNote"></p></div>
     <form class="req" id="req" novalidate>
       <textarea class="details" id="details" name="details" rows="4" aria-labelledby="requestNote"></textarea>
       <fieldset>
-        <legend class="sr-only">Что вас интересует</legend>
+        <legend class="sr-only" data-t="interests">Что вас интересует</legend>
         <div class="opts" id="services"></div>
       </fieldset>
       <label class="lbl" for="phone" id="contactLabel"></label>
       <input class="phone" id="phone" name="contact" type="text" autocomplete="tel">
       <div class="req-foot">
-        <button class="send" type="submit" id="send">Отправить заявку</button>
+        <button class="send" type="submit" id="send" data-t="send">Отправить заявку</button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </div>
       <p class="send-note" id="sendNote"></p>
@@ -192,35 +200,79 @@ dialog.lb::backdrop{background:var(--paper)}
   </section>
 
   <section class="section" id="contact">
-    <div class="head"><h2>Контакты</h2><p id="contactNote"></p></div>
+    <div class="head"><h2 data-t="contacts">Контакты</h2><p id="contactNote"></p></div>
     <ul class="links" id="links"></ul>
   </section>
 </main>
 
-<footer><span id="copy"></span><a href="#top">Наверх</a></footer>
+<footer><span id="copy"></span><a href="#top" data-t="up">Наверх</a></footer>
 
 <dialog class="lb" id="lb" aria-label="Просмотр фотографии">
-  <div class="lb-top"><span class="lb-count" id="lbCount"></span><button type="button" id="lbClose">Закрыть</button></div>
+  <div class="lb-top"><span class="lb-count" id="lbCount"></span><button type="button" id="lbClose" data-t="close">Закрыть</button></div>
   <figure class="lb-fig" id="lbFig"><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
-  <div class="lb-bottom"><button type="button" id="lbPrev">Назад</button><button type="button" id="lbNext">Вперёд</button></div>
+  <div class="lb-bottom"><button type="button" id="lbPrev" data-t="prev">Назад</button><button type="button" id="lbNext" data-t="next">Вперёд</button></div>
 </dialog>
 
 <script>
 (function(){
   const $ = s => document.querySelector(s);
-  const S = Object.assign({name:"Имя Фамилия", tagline:"", workNote:"", about:[], captions:{}}, window.SITE || {});
+  // ---- Язык: русский или английский (выбор запоминается)
+  const DICT = {
+    ru: {scroll:"Листайте вниз ↓", works:"Работы", more:"Показать ещё", loading:"Загружаем…", of:" из ",
+      request:"Оставить заявку", interests:"Что вас интересует", send:"Отправить заявку", sending:"Отправляем…",
+      contacts:"Контакты", up:"Наверх", close:"Закрыть", prev:"Назад", next:"Вперёд", viewer:"Просмотр фотографии",
+      openPhoto:"Открыть фото ", phone:"Телефон", email:"Почта", titleEnd:" — фотограф",
+      quick:"Быстрая заявка", contactLabel:"Как с вами связаться", sendNote:"Иногда заявка отправляется долго — пожалуйста, подождите.",
+      needContact:"Оставьте, как с вами связаться: телефон, WhatsApp, Instagram — что угодно.",
+      ok:"Заявка отправлена. Я свяжусь с вами в ближайшее время.",
+      timeout:"Сервер долго не отвечает. Попробуйте ещё раз или свяжитесь напрямую — контакты ниже.",
+      fail:"Не получилось отправить. Позвоните или напишите — контакты ниже.",
+      empty:'Фотографий пока нет. Положите их в папку <code>photos</code> с именами <code>1.jpg</code>, <code>2.jpg</code>, <code>3.jpg</code> и так далее, затем обновите страницу.'},
+    en: {scroll:"Scroll down ↓", works:"Work", more:"Show more", loading:"Loading…", of:" of ",
+      request:"Book a shoot", interests:"What are you interested in", send:"Send request", sending:"Sending…",
+      contacts:"Contacts", up:"Back to top", close:"Close", prev:"Previous", next:"Next", viewer:"Photo viewer",
+      openPhoto:"Open photo ", phone:"Phone", email:"Email", titleEnd:" — photographer",
+      quick:"Quick request", contactLabel:"How can I reach you", sendNote:"Sending can sometimes take a while — please wait.",
+      needContact:"Please leave a way to reach you: phone, WhatsApp, Instagram — anything works.",
+      ok:"Your request has been sent. I will get back to you soon.",
+      timeout:"The server is taking too long. Please try again or contact me directly — details below.",
+      fail:"Couldn't send the request. Please call or message me — details below.",
+      empty:'No photos yet. Put them in the <code>photos</code> folder named <code>1.jpg</code>, <code>2.jpg</code>, <code>3.jpg</code> and so on, then reload the page.'}
+  };
+  const LANG = (() => {
+    let l = new URLSearchParams(location.search).get("lang");
+    if (!l) { try { l = localStorage.getItem("lang"); } catch (e) {} }
+    return l === "en" ? "en" : "ru";
+  })();
+  const L = DICT[LANG];
+  document.documentElement.lang = LANG;
+  const S0 = Object.assign({name:"Имя Фамилия", tagline:"", workNote:"", about:[], captions:{}}, window.SITE || {});
+  // Для английской версии тексты берутся из блока en в settings.js
+  const S = LANG === "en" ? Object.assign({}, S0, S0.en || {}) : S0;
   const name = (S.name || "").trim();
+  document.querySelectorAll("[data-t]").forEach(el => { if (L[el.dataset.t]) el.textContent = L[el.dataset.t]; });
+  $("#lb").setAttribute("aria-label", L.viewer);
+  document.querySelectorAll(".lang button").forEach(b => {
+    b.setAttribute("aria-pressed", b.dataset.lang === LANG);
+    b.addEventListener("click", () => {
+      if (b.dataset.lang === LANG) return;
+      try { localStorage.setItem("lang", b.dataset.lang); } catch (e) {}
+      const u = new URL(location.href);
+      u.searchParams.set("lang", b.dataset.lang); u.hash = "";
+      location.replace(u.toString());
+    });
+  });
   const cap = () => "";
 
-  document.title = S.title || name + " — фотограф";
+  document.title = S.title || name + L.titleEnd;
   $("#h1").textContent = name + (S.tagline ? ". " + S.tagline : "");
   $("#copy").textContent = "© " + new Date().getFullYear() + " " + name;
   const T = (id, v) => { const el = $(id); if (el) el.textContent = v || ""; };
   T("#requestNote", S.requestNote);
-  T("#sendNote", S.sendNote === undefined ? "Иногда заявка отправляется долго — пожалуйста, подождите." : S.sendNote);
-  T("#quick", S.quickButton || "Быстрая заявка");
+  T("#sendNote", S.sendNote === undefined ? L.sendNote : S.sendNote);
+  T("#quick", S.quickButton || L.quick);
   T("#contactNote", S.contactNote);
-  T("#contactLabel", S.contactLabel || "Как с вами связаться");
+  T("#contactLabel", S.contactLabel || L.contactLabel);
   $("#details").placeholder = S.detailsPlaceholder || "";
   $("#phone").placeholder = S.contactPlaceholder || "";
 
@@ -242,8 +294,8 @@ dialog.lb::backdrop{background:var(--paper)}
     const details = $("#details").value.trim();
     const contact = $("#phone").value.trim();
     // Обязательно только поле для связи — любой текст принимается как есть
-    if (!contact) { say("Оставьте, как с вами связаться: телефон, WhatsApp, Instagram — что угодно."); $("#phone").focus(); return; }
-    send.disabled = true; send.textContent = "Отправляем…"; say("");
+    if (!contact) { say(L.needContact); $("#phone").focus(); return; }
+    send.disabled = true; send.textContent = L.sending; say("");
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 70000);
     try {
@@ -252,38 +304,39 @@ dialog.lb::backdrop{background:var(--paper)}
         headers: {"Content-Type": "application/json", "Accept": "application/json"},
         signal: ctrl.signal,
         body: JSON.stringify({
-          access_key: S.web3formsKey,
+          access_key: S.web3formsKey || "4edc8fcb-d47c-4620-9d56-f2f3c63ad4d2",
           subject: "Новая заявка с сайта" + (picked.length ? ": " + picked.join(", ") : ""),
           from_name: "Сайт " + name,
           "Услуги": picked.length ? picked.join(", ") : "не выбраны",
           "Детали": details || "—",
-          "Контакт": contact
+          "Контакт": contact,
+          "Язык сайта": LANG === "en" ? "английский" : "русский"
         })
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
         form.reset();
-        say("Заявка отправлена. Я свяжусь с вами в ближайшее время.", true);
+        say(L.ok, true);
       } else { throw new Error(data.message || res.status); }
     } catch (err) {
       console.error(err);
       say(err && err.name === "AbortError"
-        ? "Сервер долго не отвечает. Попробуйте ещё раз или свяжитесь напрямую — контакты ниже."
-        : "Не получилось отправить. Позвоните или напишите — контакты ниже.");
+        ? L.timeout
+        : L.fail);
     } finally {
       clearTimeout(timer);
-      send.disabled = false; send.textContent = "Отправить заявку";
+      send.disabled = false; send.textContent = L.send;
     }
   });
 
   // ---- Контакты
   const digits = v => String(v).replace(/[^\d+]/g, "");
   const contacts = [
-    S.phone && ["Телефон", S.phone, "tel:" + digits(S.phone)],
+    S.phone && [L.phone, S.phone, "tel:" + digits(S.phone)],
     S.whatsapp && ["WhatsApp", "+" + String(S.whatsapp).replace(/\D/g,""), "https://wa.me/" + String(S.whatsapp).replace(/\D/g,"")],
     S.telegram && ["Telegram", "@" + S.telegram.replace(/^@/,""), "https://t.me/" + S.telegram.replace(/^@/,"")],
     S.instagram && ["Instagram", "@" + S.instagram.replace(/^@/,""), "https://instagram.com/" + S.instagram.replace(/^@/,"")],
-    S.email && ["Почта", S.email, "mailto:" + S.email]
+    S.email && [L.email, S.email, "mailto:" + S.email]
   ].filter(Boolean);
   contacts.forEach(([k, v, href]) => {
     const li = document.createElement("li");
@@ -417,7 +470,7 @@ dialog.lb::backdrop{background:var(--paper)}
     const grid = $("#grid");
     if (!shown) shown = Math.min(PAGE, list.length);
     if (!list.length) {
-      grid.outerHTML = '<p class="empty">Фотографий пока нет. Положите их в папку <code>photos</code> с именами <code>1.jpg</code>, <code>2.jpg</code>, <code>3.jpg</code> и так далее, затем обновите страницу.</p>';
+      grid.outerHTML = '<p class="empty">' + L.empty + '</p>';
       return;
     }
     colCount = columnsFor();
@@ -429,7 +482,7 @@ dialog.lb::backdrop{background:var(--paper)}
       const c = cap(p.n);
       const fig = document.createElement("figure"); fig.className = "shot";
       const b = document.createElement("button"); b.type = "button";
-      b.setAttribute("aria-label", "Открыть фото " + (i + 1) + (c ? ": " + c : ""));
+      b.setAttribute("aria-label", L.openPhoto + (i + 1) + (c ? ": " + c : ""));
       const img = new Image();
       img.width = p.w; img.height = p.h; img.alt = c; img.loading = "lazy"; img.decoding = "async"; img.src = p.src;
       b.append(img); b.addEventListener("click", () => openLb(i));
@@ -441,11 +494,11 @@ dialog.lb::backdrop{background:var(--paper)}
     });
     const wrap = $("#moreWrap");
     wrap.hidden = shown >= list.length;
-    $("#moreCount").textContent = shown + " из " + list.length;
+    $("#moreCount").textContent = shown + L.of + list.length;
   }
   $("#more").addEventListener("click", async () => {
     const btn = $("#more");
-    btn.disabled = true; btn.textContent = "Загружаем…";
+    btn.disabled = true; btn.textContent = L.loading;
     const next = Math.min(shown + PAGE, items.length);
     await Promise.all(items.slice(shown, next).map(dims));
     items = items.filter(p => !p.bad);
@@ -453,7 +506,7 @@ dialog.lb::backdrop{background:var(--paper)}
     const y = scrollY;
     render(items);
     scrollTo(0, y);
-    btn.disabled = false; btn.textContent = "Показать ещё";
+    btn.disabled = false; btn.textContent = L.more;
   });
   addEventListener("resize", () => { if (items.length && columnsFor() !== colCount) render(items); });
   function show(i){

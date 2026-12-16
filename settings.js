@@ -46,5 +46,25 @@ window.SITE = {
   whatsapp: "37441855700",     // только цифры, без +
   telegram: "",                // без @
   instagram: "whatsap_doc",       // без @
-  email: ""
+  email: "",
+
+  // ===== Английская версия сайта (кнопка EN вверху справа) =====
+  // Здесь те же тексты на английском. Контакты и ключ формы общие — их не дублируем
+  en: {
+    name: "Robert Badin",
+    quickButton: "Quick request",
+    requestNote: "Tell me the details of your upcoming shoot",
+    detailsPlaceholder: "Type of shoot, date, place, number of people — anything that matters",
+    contactLabel: "How can I reach you",
+    contactPlaceholder: "Phone or Instagram",
+    sendNote: "Sending can sometimes take a while — please wait.",
+    contactNote: "Feel free to call or message me directly.",
+    services: [
+      "Wedding photography",
+      "Portrait photography",
+      "Family photography",
+      "Reels shooting",
+      "Event video coverage"
+    ]
+  }
 };
